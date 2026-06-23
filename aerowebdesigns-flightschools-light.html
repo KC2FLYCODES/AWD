@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aero Web Designs — The Conversion System for Flight Schools</title>
+<meta name="description" content="Built by pilots and CFIs. We build the system that turns website clicks into booked discovery flights — and discovery flights into enrolled students. You own it. No monthly retainer required.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:  #F4F1E9;   /* warm ivory canvas */
+    --panel:  #FBFAF5;   /* lifted panel      */
+    --ink:    #0B1A30;   /* deep navy text    */
+    --navy:   #102A52;
+    --navy-deep:#0A1C38;
+    --muted:  rgba(11,26,48,0.58);
+    --faint:  rgba(11,26,48,0.40);
+    --gold:   #B98B2E;
+    --gold-deep:#876619;  /* gold that meets contrast on light */
+    --gold-soft: rgba(185,139,46,0.10);
+    --line:   rgba(11,26,48,0.12);
+    --line-2: rgba(11,26,48,0.07);
+    --mono:'IBM Plex Mono',monospace;
+    --serif:'Fraunces',serif;
+  }
+  *,*::before,*::after{ margin:0; padding:0; box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{ background:var(--paper); color:var(--ink); font-family:'DM Sans',sans-serif; font-weight:400; line-height:1.65; overflow-x:hidden; -webkit-font-smoothing:antialiased; font-size:16px; }
+  a{ color:inherit; }
+  em{ font-style:italic; font-family:var(--serif); color:var(--gold-deep); }
+  ::selection{ background:var(--gold); color:var(--paper); }
+  :focus-visible{ outline:2px solid var(--gold-deep); outline-offset:3px; }
+
+  /* ── scroll-progress instrument line ── */
+  #progress{ position:fixed; top:0; left:0; height:2px; width:0%; background:var(--gold); z-index:300; transition:width .1s linear; }
+
+  /* ── mono eyebrow (signature device) ── */
+  .ey{ font-family:var(--mono); font-size:0.66rem; font-weight:500; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold-deep); display:inline-flex; align-items:center; gap:12px; margin-bottom:24px; }
+  .ey::before{ content:''; width:30px; height:1px; background:var(--gold); }
+  .ey .seq{ color:var(--faint); }
+
+  .stitle{ font-family:var(--serif); font-weight:500; font-size:clamp(2rem,4.6vw,3.5rem); line-height:1.07; letter-spacing:-0.01em; color:var(--ink); }
+  .lead{ color:var(--muted); font-size:clamp(1rem,1.5vw,1.18rem); max-width:660px; margin-top:22px; }
+  section{ padding:clamp(72px,9vw,134px) clamp(22px,5vw,72px); position:relative; }
+
+  .btn{ display:inline-flex; align-items:center; gap:10px; padding:17px 32px; font-weight:600; font-size:0.84rem; letter-spacing:0.03em; text-decoration:none; transition:transform .2s, box-shadow .2s, background .2s, color .2s; }
+  .btn .arw{ transition:transform .25s; }
+  .btn:hover .arw{ transform:translateX(5px); }
+  .btn-primary{ background:var(--navy); color:var(--paper); }
+  .btn-primary:hover{ background:var(--ink); transform:translateY(-2px); box-shadow:0 16px 40px rgba(11,26,48,0.22); }
+  .btn-ghost{ color:var(--ink); border:1px solid var(--line); }
+  .btn-ghost:hover{ border-color:var(--gold); color:var(--gold-deep); }
+
+  .reveal{ opacity:0; transform:translateY(26px); transition:opacity .8s cubic-bezier(.16,.8,.3,1), transform .8s cubic-bezier(.16,.8,.3,1); }
+  .reveal.in{ opacity:1; transform:none; }
+
+  /* ── NAV ── */
+  nav{ position:fixed; top:0; left:0; right:0; z-index:200; padding:18px clamp(22px,5vw,72px); display:flex; align-items:center; justify-content:space-between; background:rgba(244,241,233,0.80); border-bottom:1px solid var(--line-2); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); transition:padding .3s, box-shadow .3s; }
+  nav.scrolled{ padding:12px clamp(22px,5vw,72px); box-shadow:0 1px 0 var(--line), 0 10px 30px rgba(11,26,48,0.05); }
+  .brand{ display:flex; flex-direction:column; line-height:1.04; text-decoration:none; }
+  .brand-name{ font-family:var(--serif); font-size:1.2rem; font-weight:600; color:var(--ink); }
+  .brand-name span{ color:var(--gold-deep); }
+  .brand-sub{ font-family:var(--mono); font-size:0.5rem; letter-spacing:0.26em; text-transform:uppercase; color:var(--faint); margin-top:4px; }
+  .nav-links{ display:flex; gap:30px; list-style:none; }
+  .nav-links a{ text-decoration:none; font-family:var(--mono); font-size:0.68rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); transition:color .25s; position:relative; }
+  .nav-links a::after{ content:''; position:absolute; left:0; bottom:-6px; width:0; height:1px; background:var(--gold); transition:width .25s; }
+  .nav-links a:hover{ color:var(--gold-deep); }
+  .nav-links a:hover::after{ width:100%; }
+  .nav-cta{ background:var(--navy); color:var(--paper); padding:12px 24px; min-height:44px; display:inline-flex; align-items:center; font-family:var(--mono); font-size:0.66rem; font-weight:500; letter-spacing:0.1em; text-transform:uppercase; text-decoration:none; white-space:nowrap; transition:.2s; }
+  .nav-cta:hover{ background:var(--ink); transform:translateY(-1px); box-shadow:0 10px 26px rgba(11,26,48,0.2); }
+  @media(max-width:920px){ .nav-links{ display:none; } }
+
+  /* ── HERO ── */
+  .hero{ min-height:100vh; display:grid; grid-template-columns:1.04fr 0.96fr; align-items:center; gap:clamp(32px,5vw,72px); padding-top:128px; }
+  @media(max-width:980px){ .hero{ grid-template-columns:1fr; min-height:auto; padding-top:116px; padding-bottom:26px; gap:30px; } }
+  .hero-title{ font-family:var(--serif); font-weight:500; font-size:clamp(2.4rem,5.3vw,4.5rem); line-height:1.02; letter-spacing:-0.018em; color:var(--ink); }
+  .hero-sub{ color:var(--muted); font-size:clamp(1.04rem,1.5vw,1.24rem); max-width:540px; margin-top:28px; }
+  .hero-actions{ display:flex; flex-wrap:wrap; gap:14px; margin-top:36px; }
+  .hero-credbar{ margin-top:34px; display:flex; flex-wrap:wrap; gap:8px 18px; font-family:var(--mono); font-size:0.66rem; letter-spacing:0.04em; color:var(--muted); }
+  .hero-credbar a, .hero-credbar span{ display:inline-flex; align-items:center; gap:7px; text-decoration:none; color:var(--muted); transition:color .2s; }
+  .hero-credbar a:hover{ color:var(--gold-deep); }
+  .hero-credbar .dot{ width:5px; height:5px; border-radius:50%; background:var(--gold); flex-shrink:0; }
+
+  .hero-figure{ position:relative; }
+  .hero-photo{ position:relative; height:76vh; max-height:640px; overflow:hidden; box-shadow:0 40px 90px rgba(11,26,48,0.20); }
+  @media(max-width:980px){ .hero-figure{ order:2; } .hero-photo{ height:54vh; min-height:340px; } .strip{ left:12px; right:12px; bottom:18px; width:auto; } }
+  .hero-photo img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .hero-photo::after{ content:''; position:absolute; inset:0; background:linear-gradient(180deg, transparent 50%, rgba(10,28,56,0.45)); }
+  /* signature: flight-strip / flight-plan card */
+  .strip{ position:absolute; left:-26px; bottom:34px; z-index:3; background:var(--navy-deep); color:var(--paper); border:1px solid rgba(185,139,46,0.4); padding:20px 22px; width:min(330px,80%); box-shadow:0 26px 60px rgba(10,28,56,0.4); }
+  @media(max-width:980px){ .strip{ left:14px; } }
+  .strip-h{ font-family:var(--mono); font-size:0.6rem; letter-spacing:0.24em; color:var(--gold); text-transform:uppercase; display:flex; justify-content:space-between; }
+  .strip-route{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; margin:16px 0 14px; }
+  .strip-pt{ font-family:var(--mono); }
+  .strip-pt b{ display:block; font-size:0.62rem; letter-spacing:0.12em; color:rgba(248,246,242,0.5); font-weight:500; }
+  .strip-pt span{ font-family:var(--serif); font-size:1.05rem; font-weight:500; color:var(--paper); }
+  .strip-pt.r{ text-align:right; }
+  .strip-line{ position:relative; height:1px; background:repeating-linear-gradient(90deg, rgba(185,139,46,0.7) 0 6px, transparent 6px 11px); }
+  .strip-line::after{ content:'✈'; position:absolute; right:-2px; top:-9px; font-size:0.8rem; color:var(--gold); }
+  .strip-via{ font-family:var(--mono); font-size:0.6rem; letter-spacing:0.12em; color:rgba(248,246,242,0.55); border-top:1px solid rgba(255,255,255,0.08); padding-top:12px; }
+  .strip-via b{ color:var(--gold); font-weight:500; }
+
+  /* ── CREDENTIAL STRIP ── */
+  .credstrip{ background:var(--navy-deep); color:var(--paper); padding:18px clamp(22px,5vw,72px); display:flex; flex-wrap:wrap; gap:14px 30px; align-items:center; justify-content:center; }
+  .credstrip span{ font-family:var(--mono); font-size:0.68rem; letter-spacing:0.12em; text-transform:uppercase; color:rgba(248,246,242,0.72); display:inline-flex; align-items:center; gap:9px; }
+  .credstrip .gd{ color:var(--gold); }
+
+  /* ── LEAK / instrument readout ── */
+  .leak{ background:var(--panel); border-top:1px solid var(--line-2); border-bottom:1px solid var(--line-2); }
+  .stat-grid{ display:grid; grid-template-columns:repeat(4,1fr); margin-top:54px; border:1px solid var(--line); }
+  .stat{ padding:38px 30px; border-right:1px solid var(--line); }
+  .stat:last-child{ border-right:none; }
+  .stat-num{ font-family:var(--serif); font-weight:500; font-size:clamp(2.4rem,4.6vw,3.5rem); color:var(--ink); line-height:1; }
+  .stat-bar{ width:0; height:2px; background:var(--gold); margin:14px 0 0; transition:width .9s cubic-bezier(.16,.8,.3,1) .2s; }
+  .stat.in .stat-bar{ width:46px; }
+  .stat-cap{ margin-top:14px; font-size:0.84rem; color:var(--muted); line-height:1.45; }
+  @media(max-width:880px){ .stat-grid{ grid-template-columns:repeat(2,1fr);} .stat:nth-child(2){border-right:none;} .stat:nth-child(-n+2){border-bottom:1px solid var(--line);} }
+  @media(max-width:460px){ .stat-grid{ grid-template-columns:1fr;} .stat{ border-right:none; border-bottom:1px solid var(--line);} .stat:last-child{border-bottom:none;} }
+  .leak-copy{ margin-top:46px; max-width:700px; font-size:clamp(1.06rem,1.6vw,1.28rem); color:var(--ink); }
+  .leak-copy strong{ color:var(--gold-deep); font-weight:500; }
+
+  /* ── SYSTEM (funnel stages) ── */
+  .sys-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:22px; margin-top:54px; }
+  @media(max-width:880px){ .sys-grid{ grid-template-columns:1fr;} }
+  .sys-card{ background:var(--panel); border:1px solid var(--line); padding:38px 32px; position:relative; overflow:hidden; transition:transform .35s, box-shadow .35s, border-color .35s; }
+  .sys-card::before{ content:''; position:absolute; top:0; left:0; right:0; height:2px; background:var(--gold); transform:scaleX(0); transform-origin:left; transition:transform .4s; }
+  .sys-card:hover{ transform:translateY(-6px); box-shadow:0 30px 60px rgba(11,26,48,0.10); border-color:transparent; }
+  .sys-card:hover::before{ transform:scaleX(1); }
+  .sys-stage{ font-family:var(--mono); font-size:0.64rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold-deep); }
+  .sys-h{ font-family:var(--serif); font-weight:500; font-size:1.4rem; margin:14px 0 12px; color:var(--ink); }
+  .sys-d{ color:var(--muted); font-size:0.96rem; }
+  .sys-foot{ margin-top:46px; font-family:var(--serif); font-weight:500; font-size:clamp(1.2rem,2vw,1.6rem); color:var(--ink); max-width:24ch; }
+
+  /* ── PHOTO BAND ── */
+  .photo-band{ height:clamp(280px,44vh,460px); position:relative; background-image:linear-gradient(rgba(10,28,56,0.30),rgba(10,28,56,0.42)), url('https://images.pexels.com/photos/7276734/pexels-photo-7276734.jpeg?auto=compress&cs=tinysrgb&w=1600'); background-size:cover; background-position:center; display:flex; align-items:flex-end; }
+  .photo-band .pb-cap{ padding:clamp(24px,5vw,52px); }
+  .photo-band .pb-ey{ font-family:var(--mono); font-size:0.64rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); }
+  .photo-band .pb-q{ font-family:var(--serif); font-style:italic; font-weight:500; color:var(--paper); font-size:clamp(1.25rem,2.8vw,2.1rem); line-height:1.18; max-width:22ch; margin-top:12px; text-shadow:0 2px 26px rgba(0,0,0,0.4); }
+
+  /* ── WHY US ── */
+  .why{ background:var(--panel); border-top:1px solid var(--line-2); }
+  .why-wrap{ display:grid; grid-template-columns:0.9fr 1.1fr; gap:clamp(36px,5vw,68px); align-items:center; }
+  @media(max-width:880px){ .why-wrap{ grid-template-columns:1fr;} }
+  .why-photo{ height:100%; min-height:440px; overflow:hidden; box-shadow:0 30px 66px rgba(11,26,48,0.16); }
+  .why-photo img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .why-list{ list-style:none; margin-top:30px; }
+  .why-list li{ display:flex; gap:16px; padding:18px 0; border-top:1px solid var(--line); font-size:0.99rem; color:var(--muted); }
+  .why-list li:first-child{ border-top:none; }
+  .why-list .ck{ font-family:var(--mono); color:var(--gold-deep); flex-shrink:0; font-size:0.8rem; padding-top:2px; }
+  .why-list b{ color:var(--ink); font-weight:500; }
+
+  /* ── VS ── */
+  .vs-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:22px; margin-top:50px; }
+  @media(max-width:880px){ .vs-grid{ grid-template-columns:1fr;} }
+  .vs-card{ border:1px solid var(--line); padding:36px 30px; background:var(--panel); }
+  .vs-card.win{ border-color:var(--gold); background:linear-gradient(180deg,var(--gold-soft),var(--panel)); box-shadow:0 24px 56px rgba(11,26,48,0.08); }
+  .vs-name{ font-family:var(--serif); font-weight:500; font-size:1.2rem; margin-bottom:6px; color:var(--ink); }
+  .vs-card.win .vs-name{ color:var(--gold-deep); }
+  .vs-role{ font-family:var(--mono); font-size:0.62rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--faint); margin-bottom:18px; }
+  .vs-d{ color:var(--muted); font-size:0.95rem; }
+
+  /* ── OFFER / TIERS ── */
+  .offer{ background:var(--panel); border-top:1px solid var(--line-2); border-bottom:1px solid var(--line-2); }
+  .tier-grid{ display:grid; grid-template-columns:1.08fr 0.92fr; gap:22px; margin-top:50px; align-items:stretch; }
+  @media(max-width:880px){ .tier-grid{ grid-template-columns:1fr;} }
+  .tier{ background:var(--paper); border:1px solid var(--line); padding:clamp(32px,4vw,48px); display:flex; flex-direction:column; }
+  .tier.flagship{ border-color:var(--gold); background:linear-gradient(180deg,var(--gold-soft),var(--paper)); box-shadow:0 26px 64px rgba(11,26,48,0.09); }
+  .tier-badge{ align-self:flex-start; font-family:var(--mono); font-size:0.6rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--gold-deep); border:1px solid var(--gold); padding:6px 12px; margin-bottom:20px; }
+  .tier-name{ font-family:var(--serif); font-weight:500; font-size:clamp(1.55rem,2.6vw,1.95rem); color:var(--ink); }
+  .tier-name span{ color:var(--gold-deep); font-style:italic; }
+  .tier-tag{ font-family:var(--serif); font-style:italic; font-size:0.9rem; color:var(--muted); margin-top:8px; }
+  .tier-list{ list-style:none; margin:24px 0 28px; flex-grow:1; }
+  .tier-list li{ position:relative; padding:13px 0 13px 30px; border-bottom:1px solid var(--line); font-size:0.98rem; color:var(--ink); }
+  .tier-list .ck{ position:absolute; left:0; top:15px; font-family:var(--mono); color:var(--gold-deep); font-size:0.78rem; }
+  .tier .btn{ width:100%; justify-content:center; }
+  .tier.care .btn{ background:transparent; color:var(--ink); border:1px solid var(--navy); }
+  .tier.care .btn:hover{ background:var(--navy); color:var(--paper); }
+  .offer-note{ font-family:var(--mono); font-size:0.72rem; letter-spacing:0.04em; color:var(--faint); margin-top:24px; }
+
+  /* ── PROCESS (true sequence → numbered) ── */
+  .proc-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:22px; margin-top:50px; }
+  @media(max-width:880px){ .proc-grid{ grid-template-columns:1fr 1fr;} }
+  @media(max-width:460px){ .proc-grid{ grid-template-columns:1fr;} }
+  .proc-n{ font-family:var(--mono); font-size:0.8rem; letter-spacing:0.1em; color:var(--gold-deep); padding-bottom:14px; border-bottom:1px solid var(--line); }
+  .proc-h{ font-family:var(--serif); font-weight:500; font-size:1.15rem; margin:16px 0 8px; color:var(--ink); }
+  .proc-d{ font-size:0.9rem; color:var(--muted); }
+
+  /* ── FAQ ── */
+  .faq{ background:var(--panel); border-top:1px solid var(--line-2); }
+  .faq-wrap{ max-width:780px; margin-top:46px; }
+  .faq-item{ border-top:1px solid var(--line); padding:26px 0; }
+  .faq-item:last-child{ border-bottom:1px solid var(--line); }
+  .faq-q{ font-family:var(--serif); font-weight:500; font-size:1.18rem; color:var(--ink); display:flex; gap:16px; }
+  .faq-q .qn{ font-family:var(--mono); font-size:0.7rem; color:var(--gold-deep); padding-top:7px; }
+  .faq-a{ color:var(--muted); font-size:0.98rem; margin-top:12px; padding-left:38px; max-width:62ch; }
+
+  /* ── FINAL ── */
+  .final{ text-align:center; color:var(--paper); background-image:linear-gradient(rgba(16,42,82,0.90),rgba(10,28,56,0.94)), url('https://images.pexels.com/photos/19538096/pexels-photo-19538096.jpeg?auto=compress&cs=tinysrgb&w=1600'); background-size:cover; background-position:center; }
+  .final .ey{ color:var(--gold); justify-content:center; }
+  .final .ey::before{ background:var(--gold); }
+  .final .stitle{ color:var(--paper); max-width:20ch; margin:0 auto; }
+  .final .lead{ color:rgba(248,246,242,0.72); margin:24px auto 38px; }
+  .final .btn-primary{ background:var(--gold); color:var(--ink); }
+  .final .btn-primary:hover{ background:#cda043; }
+
+  /* ── FOOTER ── */
+  footer{ padding:46px clamp(22px,5vw,72px); background:var(--paper); border-top:1px solid var(--line); display:flex; flex-wrap:wrap; gap:18px; justify-content:space-between; align-items:center; }
+  .ft-name{ font-family:var(--serif); font-weight:600; font-size:1.15rem; color:var(--ink); }
+  .ft-name span{ color:var(--gold-deep); }
+  .ft-meta{ font-family:var(--mono); font-size:0.66rem; letter-spacing:0.06em; color:var(--muted); margin-top:6px; text-transform:uppercase; }
+  .ft-meta b{ color:var(--gold-deep); font-weight:500; }
+
+  @media(max-width:600px){
+    .hero-title{ font-size:clamp(2.15rem,8.6vw,2.9rem); }
+    .hero-sub{ font-size:1.06rem; }
+    .sys-d,.vs-d,.faq-a,.why-list li,.tier-list li{ font-size:1rem; }
+    .faq-a{ padding-left:0; }
+    .faq-q{ font-size:1.08rem; }
+    .credstrip{ gap:10px 18px; padding:16px 22px; }
+    .credstrip span{ font-size:0.62rem; }
+    .why-photo{ min-height:300px; }
+    .leak-copy{ font-size:1.06rem; }
+    .strip-pt span{ font-size:0.98rem; }
+  }
+  @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } .reveal{ opacity:1; transform:none; } .stat-bar{ width:46px; } }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<nav id="nav">
+  <a href="#top" class="brand">
+    <span class="brand-name">Aero<span>Web</span>Designs</span>
+    <span class="brand-sub">Conversion Systems · Aviation</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#leak">The Leak</a></li>
+    <li><a href="#system">The System</a></li>
+    <li><a href="#why">Why Us</a></li>
+    <li><a href="#offer">The Offer</a></li>
+  </ul>
+  <a href="https://calendly.com/aerowebdesigns25" target="_blank" class="nav-cta">Book a Call</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-text">
+    <span class="ey reveal">Aero Web Designs — for flight schools</span>
+    <h1 class="hero-title reveal">Your flight school doesn't have a demand problem. It has a <em>conversion</em> problem.</h1>
+    <p class="hero-sub reveal">Students want to fly. Most schools lose 6 of every 10 inquiries before anyone enrolls — between a dated website and a discovery flight that never gets booked. We build the system that closes that gap.</p>
+    <div class="hero-actions reveal">
+      <a href="https://calendly.com/aerowebdesigns25" target="_blank" class="btn btn-primary">Book a Free Strategy Call <span class="arw">→</span></a>
+      <a href="#leak" class="btn btn-ghost">See where you're losing students</a>
+    </div>
+    <div class="hero-credbar reveal">
+      <span><span class="dot"></span> Built by pilots &amp; CFIs</span>
+      <span><span class="dot"></span> Aeronautics BS · NIFA competitor</span>
+      <a href="https://wset.com/news/local/graduates-celebrate-achievements-at-averett-university-commencement-college-graduation-may-2025" target="_blank" rel="noopener"><span class="dot"></span> Featured on WSET·ABC13 ↗</a>
+    </div>
+  </div>
+  <div class="hero-figure reveal">
+    <div class="hero-photo">
+      <img src="https://images.pexels.com/photos/30812970/pexels-photo-30812970.jpeg?auto=compress&cs=tinysrgb&w=1100" alt="Pilot at the controls in the cockpit" loading="eager">
+    </div>
+    <div class="strip">
+      <div class="strip-h"><span>Flight Plan</span><span>AWD-01</span></div>
+      <div class="strip-route">
+        <div class="strip-pt"><b>DEP</b><span>A website click</span></div>
+        <div class="strip-line"></div>
+        <div class="strip-pt r"><b>ARR</b><span>Enrolled student</span></div>
+      </div>
+      <div class="strip-via">VIA <b>discovery flight</b> · booking funnel · follow-up</div>
+    </div>
+  </div>
+</section>
+
+<!-- CREDENTIAL STRIP -->
+<div class="credstrip">
+  <span><span class="gd">✦</span> Built by pilots &amp; CFIs</span>
+  <span><span class="gd">✦</span> Aeronautics degree</span>
+  <span><span class="gd">✦</span> NIFA ground-trainer competitor</span>
+  <span><span class="gd">✦</span> Featured on WSET·ABC13</span>
+  <span><span class="gd">✦</span> Aviation-only studio</span>
+</div>
+
+<!-- THE LEAK -->
+<section class="leak" id="leak">
+  <span class="ey reveal"><span class="seq">01</span> The Leak</span>
+  <h2 class="stitle reveal">You're paying for leads.<br>You're losing most of them <em>before</em> they enroll.</h2>
+  <div class="stat-grid">
+    <div class="stat reveal"><div class="stat-num">20–40%</div><div class="stat-bar"></div><div class="stat-cap">of discovery flights convert to enrolled students — your single highest-intent moment.</div></div>
+    <div class="stat reveal"><div class="stat-num">$15–18K</div><div class="stat-bar"></div><div class="stat-cap">in training revenue from every student who enrolls and finishes.</div></div>
+    <div class="stat reveal"><div class="stat-num">+18%</div><div class="stat-bar"></div><div class="stat-cap">conversion lift from automated follow-up — the sequence most schools never send.</div></div>
+    <div class="stat reveal"><div class="stat-num">80%</div><div class="stat-bar"></div><div class="stat-cap">of student pilots quit before their certificate. Recovering a few changes your year.</div></div>
+  </div>
+  <p class="leak-copy reveal">Ads, open houses, word of mouth — you spend real money to get people interested. Then you lose them in the gap between "interested" and "scheduled and paid": a website that doesn't sell, no real booking funnel, no follow-up. It isn't a demand problem. It's a broken bucket — and <strong>nobody owns the bucket. We do.</strong></p>
+</section>
+
+<!-- SYSTEM -->
+<section id="system">
+  <span class="ey reveal"><span class="seq">02</span> What We Build</span>
+  <h2 class="stitle reveal">The Discovery-Flight <em>Conversion System.</em></h2>
+  <p class="lead reveal">One system, three stages — each tied to a single number: <em>enrolled students.</em></p>
+  <div class="sys-grid">
+    <div class="sys-card reveal"><div class="sys-stage">Stage 01 · Attract</div><div class="sys-h">A site that sells the dream</div><div class="sys-d">Fast, refined, and built to convert — not a brochure. It speaks to the person at the fence wondering if they could really become a pilot, and moves them to act.</div></div>
+    <div class="sys-card reveal"><div class="sys-stage">Stage 02 · Book</div><div class="sys-h">A discovery-flight booking funnel</div><div class="sys-d">Capture → book → pay, with no phone tag and no lost inquiries. Every interested visitor lands on your calendar instead of slipping away.</div></div>
+    <div class="sys-card reveal"><div class="sys-stage">Stage 03 · Enroll</div><div class="sys-h">Automated follow-up</div><div class="sys-d">The inquiry nurture and post-discovery-flight "let's get you enrolled" sequences schools almost never send — running on autopilot, worth a proven +18%.</div></div>
+  </div>
+  <p class="sys-foot reveal">Convert just <em>5 more</em> discovery flights a year — that's <em>~$80K</em> in enrollments, off one build.</p>
+</section>
+
+<!-- PHOTO BAND -->
+<div class="photo-band">
+  <div class="pb-cap">
+    <div class="pb-ey">RWY 01 · CLEARED FOR TAKEOFF</div>
+    <div class="pb-q">The dream is the easy part. Booking it should be too.</div>
+  </div>
+</div>
+
+<!-- WHY US -->
+<section class="why" id="why">
+  <div class="why-wrap">
+    <div class="why-photo reveal"><img src="https://images.pexels.com/photos/2589047/pexels-photo-2589047.jpeg?auto=compress&cs=tinysrgb&w=1100" alt="Aircraft cockpit and instrument panel" loading="lazy"></div>
+    <div>
+      <span class="ey reveal"><span class="seq">03</span> Why Aero Web Designs</span>
+      <h2 class="stitle reveal">We're not an agency guessing at your world. <em>We're your customer.</em></h2>
+      <p class="lead reveal">Aero Web Designs is built by pilots and CFIs with an aeronautics background — not a marketing firm that learned "aviation" from a brochure. We've sat in the seat and run the lessons, so we know exactly why someone books a discovery flight, and exactly why they walk away.</p>
+      <ul class="why-list reveal">
+        <li><span class="ck">[✓]</span><span><b>Pilot-built.</b> We've sat in the seat and signed the invoices. Your students' hesitation is one we understand firsthand.</span></li>
+        <li><span class="ck">[✓]</span><span><b>Aviation-only focus.</b> Not restaurants and dentists. Flight schools, FBOs, and aviation businesses — that's the whole list.</span></li>
+        <li><span class="ck">[✓]</span><span><b>Outcome, not pixels.</b> Every deliverable maps to booked flights and enrolled students — the metrics that pay your hangar rent.</span></li>
+        <li><span class="ck">[✓]</span><span><b>You own it.</b> Built on real foundations and handed to you in full. No platform lock-in.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- VS -->
+<section id="vs">
+  <span class="ey reveal"><span class="seq">04</span> Where We Fit</span>
+  <h2 class="stitle reveal">Software manages students you <em>already have.</em><br>Agencies rent you leads <em>forever.</em></h2>
+  <div class="vs-grid">
+    <div class="vs-card reveal"><div class="vs-name">Management software</div><div class="vs-role">Aviatize · Flight Schedule Pro</div><div class="vs-d">Great for scheduling, billing, and tracking students — but it only starts working after someone enrolls. It does nothing for the 6 in 10 you lose before that.</div></div>
+    <div class="vs-card reveal"><div class="vs-name">Marketing agencies</div><div class="vs-role">Monthly retainer — forever</div><div class="vs-d">They drive leads on a recurring retainer, then hand them to the same broken funnel. You rent the traffic and still lose it. Stop paying, it stops.</div></div>
+    <div class="vs-card win reveal"><div class="vs-name">Aero Web Designs</div><div class="vs-role">Flat build · You own it</div><div class="vs-d">We build and hand you the conversion system that sits between your traffic and your tail numbers. You own it. Stop renting your funnel.</div></div>
+  </div>
+</section>
+
+<!-- OFFER -->
+<section class="offer" id="offer">
+  <span class="ey reveal"><span class="seq">05</span> The Offer</span>
+  <h2 class="stitle reveal">Own your conversion system.<br><em>Stop renting your leads.</em></h2>
+  <p class="lead reveal">Two ways to work with us — land the system, then keep it sharp. Simple, flat pricing we walk you through on the call.</p>
+  <div class="tier-grid">
+    <div class="tier flagship reveal">
+      <span class="tier-badge">One-time · You own it</span>
+      <div class="tier-name">The <span>Conversion System</span></div>
+      <div class="tier-tag">Built once. Yours forever.</div>
+      <ul class="tier-list">
+        <li><span class="ck">[✓]</span> A site that <b>sells the dream</b> — built to convert, not a brochure</li>
+        <li><span class="ck">[✓]</span> A discovery-flight <b>booking funnel</b> — capture → book → pay, no phone tag</li>
+        <li><span class="ck">[✓]</span> <b>Automated follow-up</b> that turns inquiries into enrolled students</li>
+        <li><span class="ck">[✓]</span> A working mockup <b>before you commit a dollar</b></li>
+        <li><span class="ck">[✓]</span> Live in <b>days, not months</b> — files and funnel handed to you in full</li>
+      </ul>
+      <a href="https://calendly.com/aerowebdesigns25" target="_blank" class="btn btn-primary">Book a Free Call <span class="arw">→</span></a>
+    </div>
+    <div class="tier care reveal">
+      <span class="tier-badge">Monthly · Optional</span>
+      <div class="tier-name">The <span>Care Plan</span></div>
+      <div class="tier-tag">We keep it converting — and your socials alive.</div>
+      <ul class="tier-list">
+        <li><span class="ck">[✓]</span> Monthly <b>social + Instagram content</b>, written in your voice</li>
+        <li><span class="ck">[✓]</span> Ongoing <b>funnel &amp; follow-up optimization</b></li>
+        <li><span class="ck">[✓]</span> Hosting, updates, and a <b>real human on call</b></li>
+        <li><span class="ck">[✓]</span> A simple monthly report — <b>what booked, what's next</b></li>
+        <li><span class="ck">[✓]</span> Cancel anytime. <b>Never required.</b></li>
+      </ul>
+      <a href="https://calendly.com/aerowebdesigns25" target="_blank" class="btn btn-primary">Book a Free Call <span class="arw">→</span></a>
+    </div>
+  </div>
+  <p class="offer-note reveal">A free 20-minute call. We map exactly where your school is losing students — no pitch decks, no pressure.</p>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <span class="ey reveal"><span class="seq">06</span> How It Works</span>
+  <h2 class="stitle reveal">From first call to live system <em>in days, not months.</em></h2>
+  <div class="proc-grid">
+    <div class="reveal"><div class="proc-n">01 / CALL</div><div class="proc-h">Strategy call</div><div class="proc-d">20 minutes. We find exactly where you're losing students and what it's costing you.</div></div>
+    <div class="reveal"><div class="proc-n">02 / MOCKUP</div><div class="proc-h">See it first</div><div class="proc-d">We show you your new conversion system before you commit a dollar.</div></div>
+    <div class="reveal"><div class="proc-n">03 / BUILD</div><div class="proc-h">We build it</div><div class="proc-d">Site, booking funnel, and follow-up automation — built fast and built to convert.</div></div>
+    <div class="reveal"><div class="proc-n">04 / HANDOFF</div><div class="proc-h">It's yours</div><div class="proc-d">Live, owned, and booking discovery flights. Optional Care Plan keeps it sharp.</div></div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+  <span class="ey reveal"><span class="seq">07</span> Straight Answers</span>
+  <h2 class="stitle reveal">The questions every owner asks.</h2>
+  <div class="faq-wrap">
+    <div class="faq-item reveal"><div class="faq-q"><span class="qn">Q1</span> We already have a website. Why would we need this?</div><div class="faq-a">Most schools do — and most are brochures, not booking funnels. The real question isn't "do you have a site," it's "how many discovery flights did it book you last month?" If that number's soft, the site isn't the problem solved — it's the problem.</div></div>
+    <div class="faq-item reveal"><div class="faq-q"><span class="qn">Q2</span> How is this different from a marketing agency?</div><div class="faq-a">Agencies rent you traffic on a monthly retainer, then hand it to the same broken funnel. We build the funnel itself, hand it to you, and you own it outright. The Care Plan is optional — never the price of admission.</div></div>
+    <div class="faq-item reveal"><div class="faq-q"><span class="qn">Q3</span> How do we know you can actually do it?</div><div class="faq-a">You see a working mockup before you pay a dollar. And we're pilots and CFIs building for flight schools — we're not guessing at your world, we live in it.</div></div>
+    <div class="faq-item reveal"><div class="faq-q"><span class="qn">Q4</span> How long does it take?</div><div class="faq-a">Days, not months. We work from one repeatable system, so you're live and booking fast — then we refine from real results.</div></div>
+  </div>
+</section>
+
+<!-- FINAL -->
+<section class="final">
+  <span class="ey reveal">Ready When You Are</span>
+  <h2 class="stitle reveal">Let's stop the leak and fill your <em>discovery calendar.</em></h2>
+  <p class="lead reveal">A free 20-minute call. We'll show you exactly where your school is losing students — and what it would take to fix it. No pitch decks. No pressure. Just pilots who build revenue systems for a living.</p>
+  <a href="https://calendly.com/aerowebdesigns25" target="_blank" class="btn btn-primary reveal">Book Your Free Strategy Call <span class="arw">→</span></a>
+</section>
+
+<footer>
+  <div>
+    <div class="ft-name">Aero<span>Web</span>Designs</div>
+    <div class="ft-meta">Conversion systems for aviation · <b>Powered by Thrustra</b></div>
+  </div>
+  <a href="https://calendly.com/aerowebdesigns25" target="_blank" class="nav-cta">Book a Call</a>
+</footer>
+
+<script>
+  const nav = document.getElementById('nav');
+  const prog = document.getElementById('progress');
+  addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', scrollY > 30);
+    const h = document.documentElement.scrollHeight - innerHeight;
+    prog.style.width = (h > 0 ? (scrollY / h) * 100 : 0) + '%';
+  });
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold:0.14 });
+  document.querySelectorAll('.reveal, .stat').forEach((el,i) => { el.style.transitionDelay = (i % 4 * 0.07) + 's'; io.observe(el); });
+</script>
+</body>
+</html>
